@@ -1,0 +1,46 @@
+{
+  "format_version": 1,
+  "game": {
+    "name": "Chronicles of the Sword",
+    "id": "SCUS-94700",
+    "boot_exe": "SCUS_947.00"
+  },
+  "marketing": {
+    "description": "",
+    "publisher": "",
+    "year": "",
+    "region": "USA",
+    "players": 1
+  },
+  "rom_identity": {
+    "cue_name": "Chronicles of the Sword (USA) (Disc 1).cue",
+    "bin_name": "Chronicles of the Sword (USA) (Disc 1) (Track 01).bin",
+    "track_counts": [
+      46
+    ],
+    "require_cue": true,
+    "data_track": {
+      "size": 220676400,
+      "md5": "f6394fa54ba13270fde4fdb948809a97",
+      "sha1": "6db983bd52d6dc30700c01124d6d095bdc5deb63",
+      "crc32": "4645156d"
+    },
+    "disc_fp": "9ad38633d6f985507b03c80a4219bd1ccbca43e331bf9ae970fcc224a33394c7"
+  },
+  "exe": {
+    "load_address": "0x80010000",
+    "entry_pc": "0x80038B10",
+    "text_size": "0x00055800",
+    "stack_base": "0x801FFFF0"
+  },
+  "seeds": {
+    "count": 478,
+    "source": "boot_exe_jal"
+  },
+  "warnings": [],
+  "notes": [
+    "entry_pc/load_address/text_size/stack_base taken from PS-X EXE header.",
+    "seeds are first-pass boot-EXE JAL targets (+ entry); expect to grow as overlays / runtime paths are discovered.",
+    "required_disc_fp is psxrecomp-toc-v1 (matches runtime DiscIdentity)."
+  ]
+}

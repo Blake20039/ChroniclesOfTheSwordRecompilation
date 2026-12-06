@@ -1,0 +1,147 @@
+# Chronicles of the Sword — Recompiled
+
+A native PC build of *Chronicles of the Sword* (PlayStation, USA, 2 discs,
+SCUS-94700 / SCUS-94701). The game's MIPS executable is statically recompiled
+to C by [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and
+linked against a runtime that stands in for the console hardware. It is an
+ordinary Windows program, not an emulator.
+
+**This repository contains no game data.** No disc images, no extracted
+executables, no BIOS, no recompiled code. You build everything from your own
+copy of the game.
+
+## Status
+
+| Area | State |
+| --- | --- |
+| Boot, logos, intro movies (STR/MDEC) | works |
+| Title menu, new game | works |
+| Room exploration, characters, dialogue | works in scripted tests |
+| Speech and music (XA) | plays in game |
+| Title cards between movies | fixed: they no longer flash black |
+| Disc 2 (switch when the game asks) | not yet tested |
+| Memory card saves | not yet tested |
+| Long unattended soak | not yet run |
+| Widescreen | not possible: rooms are fixed 640x240 pre-rendered images with nothing beyond the 4:3 frame. Shown 4:3 with side bars |
+| Fullscreen | Alt+Enter / Ctrl+F |
+| Platforms | Windows 10/11 x64 only so far |
+
+Both discs carry the same executable (`SCUS_947.00` and `SCUS_947.01` are
+byte-identical), so one build plays both. The game streams rooms, movies,
+speech and music from the disc image at run time.
+
+## Requirements (Windows 10/11 x64)
+
+- Your own dump of *Chronicles of the Sword (USA)*, both discs as `.cue` +
+  `.bin`. SHA-1 of each disc's data track (Track 01):
+  - Disc 1: `6db983bd52d6dc30700c01124d6d095bdc5deb63`
+  - Disc 2: `ba207bdf15f30114db23bf7356aa64b35feedd75`
+- Git for Windows: `winget install Git.Git`
+- The RetroPorting toolchain (clang, CMake, Ninja, Python, SDL3): download
+  `cmake-clang-v1-windows-x64.zip` from
+  [RetroPorting-Toolchains releases](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases)
+  and unzip it to `%USERPROFILE%\retcomm-toolchain` (or set
+  `PSXRECOMP_TOOLCHAIN_DIR`).
+- Several GB of free disk and 8 GB+ RAM.
+
+No BIOS dump is needed: the build uses the bundled open-source OpenBIOS.
+
+## Build
+
+```powershell
+git clone --recurse-submodules https://github.com/Blake20039/ChroniclesOfTheSwordRecompilation.git
+cd ChroniclesOfTheSwordRecompilation
+powershell -ExecutionPolicy Bypass -File scripts\install-hooks.ps1
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1 "D:\Games\Chronicles of the Sword (USA) (Disc 1).cue" "D:\Games\Chronicles of the Sword (USA) (Disc 2).cue"
+```
+
+`setup.ps1` builds the recompiler, checks your discs against the known
+release, extracts the executable into `disc\` and checks its SHA-1,
+recompiles it into `generated\`, builds the game into `build-release\`, and
+records where your discs are so the game can stream from them and switch to
+Disc 2. Disc 2 is optional at setup time. All of those folders are gitignored.
+
+| Variable | Effect |
+| --- | --- |
+| `JOBS` | build parallelism. Default: one job per 4 GB of RAM. Too many jobs runs out of memory, and the compiler then dies without a message. |
+| `COTS_SKIP_VERIFY=1` | skip the SHA-1 checks (other revisions; untested) |
+| `PSXRECOMP_FRAMEWORK` | build against another psxrecomp checkout |
+| `PSXRECOMP_TOOLCHAIN_DIR` | toolchain location |
+| `BUILD_DIR` | build folder (default `build-release`) |
+
+## Play
+
+```powershell
+.\ChroniclesOfTheSword.ps1
+```
+
+The launcher window opens first (settings, controls, BIOS/disc check). Press
+Play. Pass `--no-launcher` to go straight into the game.
+
+| Variable | Effect |
+| --- | --- |
+| `COTS_DISC` | disc image to start from (default: Disc 1 as `setup.ps1` recorded it) |
+| `COTS_MEMCARD_DIR` | memory card folder (default `%APPDATA%\chronicles-of-the-sword-recomp`) |
+
+The title menu uses an on-screen pointer: move it with the D-pad and press
+Cross on a choice.
+
+## Controls
+
+Keyboard (rebind in the launcher's Controls page or `build-release\keybinds.ini`):
+
+| PlayStation | Key |
+| --- | --- |
+| D-pad | Arrow keys |
+| Cross / Circle / Square / Triangle | X / S / Z / A |
+| L1 / R1 / L2 / R2 | Q / W / E / R |
+| Start / Select | Enter / Right Shift |
+
+Gamepads are picked up through SDL's game-controller database (Xbox,
+DualShock/DualSense, Switch Pro and others) and map by position.
+
+## Saves
+
+Memory cards are standard 128 KB raw images (`.mcd`), readable by emulators,
+stored in `%APPDATA%\chronicles-of-the-sword-recomp` unless `COTS_MEMCARD_DIR`
+says otherwise.
+
+## Options
+
+Runtime command-line options (pass through `ChroniclesOfTheSword.ps1`):
+
+| Option | Effect |
+| --- | --- |
+| `--no-launcher` | skip the launcher |
+| `--disc <cue>` | disc image |
+| `--memcard-dir <dir>` | memory card folder |
+| `--renderer software\|opengl\|vulkan` | renderer |
+| `--capture-out <dir> --capture-every N --exit-at-frame N` | unattended run in a hidden window: write frames as PNG and exit |
+| `--capture-wav <file>` | record the audio output |
+| `--input-script <file>` | scripted input: lines of `<frame> BUTTON+BUTTON`, `-` releases |
+
+`scripts\playthrough.ps1 -Out work\run1 -Frames 6000 [-InputScript <file>] [-Wav] [-DebugServer]`
+wraps the capture options for debugging runs. `-DebugServer` opens the
+runtime's TCP debug server on port 4395.
+
+Volume, internal resolution, filtering and similar settings live in the
+launcher and persist in `settings.toml` beside the executable.
+
+## Contributing
+
+- Never commit game data. The pre-commit hook (`scripts\install-hooks.ps1`)
+  refuses disc images, executables, saves, dumps, anything under
+  `generated\`/`disc\`/`build*\`/`work\`, and any file over 2 MB.
+- Never edit `generated\`. Fix the seed list (`seeds\ghidra_funcs.txt`),
+  `game.toml`, or the framework, then regenerate.
+- Framework fixes go to the psxrecomp submodule on branch
+  `feature/chronicles-of-the-sword-support`; commit and push them there
+  first, then commit the new submodule pointer here.
+
+## Legal
+
+Not affiliated with or endorsed by Psygnosis, Synthetic Dimensions or Sony
+Interactive Entertainment. You must supply your own legally obtained copy of
+the game. psxrecomp is licensed under PolyForm Noncommercial 1.0.0 (see
+`psxrecomp\LICENSE` and `psxrecomp\PERMISSIONS.md`); this project is
+noncommercial.

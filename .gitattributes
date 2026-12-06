@@ -1,0 +1,4 @@
+# Shell scripts and git hooks must keep LF endings, or bash fails on checkout.
+*.sh text eol=lf
+scripts/hooks/* text eol=lf
+packaging/linux/AppRun text eol=lf

@@ -1,0 +1,61 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Chronicles of the Sword"
+id = "SCUS-94700"
+players = 1
+exe = "disc/SCUS_947.00"
+# Two-disc set. These are local cue sheets that scripts/setup.ps1 writes from
+# YOUR images (their FILE lines point at your .bin tracks); disc/ is gitignored.
+# Swap discs in game with Ctrl+L / F10 -> Disc.
+discs = [
+    "disc/Chronicles of the Sword (USA) (Disc 1).cue",
+    "disc/Chronicles of the Sword (USA) (Disc 2).cue",
+]
+disc_serials = ["SCUS-94700", "SCUS-94701"]
+load_address = "0x80010000"
+entry_pc = "0x80038B10"
+text_size = "0x00055800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Chronicles of the Sword (USA) (Disc 1) (Track 01).bin"
+cue_name = "Chronicles of the Sword (USA) (Disc 1).cue"
+boot_exe = "SCUS_947.00"
+known_sizes = [220676400]
+known_md5 = [
+  "f6394fa54ba13270fde4fdb948809a97",
+]
+known_sha1 = [
+  "6db983bd52d6dc30700c01124d6d095bdc5deb63",
+]
+known_crc32 = [
+  "4645156d",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Chronicles of the Sword"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 46
+required_disc_fp = "9ad38633d6f985507b03c80a4219bd1ccbca43e331bf9ae970fcc224a33394c7"
