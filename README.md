@@ -19,7 +19,7 @@ copy of the game.
 | Room exploration, characters, dialogue | works in scripted tests |
 | Speech and music (XA) | plays in game |
 | Title cards between movies | fixed: they no longer flash black |
-| Disc 2 (switch when the game asks) | not yet tested |
+| Disc swap (Ctrl+L / F10 → Disc) | the game's "Please insert COTS disc n and press X" prompt appears for the wrong disc and play resumes after the right disc + X (tested in scripted runs); playing through to Disc 2 not yet tested |
 | Memory card saves | not yet tested |
 | Long unattended soak | not yet run |
 | Widescreen | not possible: rooms are fixed 640x240 pre-rendered images with nothing beyond the 4:3 frame. Shown 4:3 with side bars |
