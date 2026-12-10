@@ -94,7 +94,9 @@ starvation_dump.jsonl
 
 # Chronicles of the Sword recomp: no disc-derived or machine-specific data, ever.
 /disc_probe*.json
-/.github/
+# .github: only the release workflow is tracked.
+/.github/*
+!/.github/workflows/
 *.ecm
 *.pbp
 /S[CL][UEP][SMD]_*
@@ -120,3 +122,12 @@ overlay_captures*.json
 *.JFD
 *.da
 *.DA
+
+# Release kit (scripts/install.ps1, scripts/make_play_folder.ps1)
+# Play folder: code compiled from your disc, never committed or shared.
+/ChroniclesOfTheSword/
+# Toolchain downloaded by scripts/install.ps1
+/toolchain/
+/toolchain-unpack/
+/toolchain-download.zip
+/*.lnk
