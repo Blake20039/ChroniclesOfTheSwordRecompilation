@@ -7,3 +7,7 @@
 When the game asks for the other disc, press **Ctrl+L** or **F10**, choose the disc on the **Disc** page, select **Insert disc and resume**, then press X.
 
 Git and other installs are not needed. Updating: see `START_HERE.txt` to keep your settings.
+
+**New in 0.1.3**
+
+- The build works in folders with accented or non-English letters (for example `C:\Users\José`), also when you start it by double-click. 0.1.2 fixed this only for RecompLauncher.
