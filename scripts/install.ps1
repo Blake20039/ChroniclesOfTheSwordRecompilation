@@ -61,14 +61,6 @@ Write-Host "This kit contains no game code or data. It needs your own Chronicles
 Write-Host "Sword (USA) disc images (.cue + .bin) and builds the game on this PC (a few minutes)."
 Write-Host ""
 
-# --- folder name ----------------------------------------------------------
-# psxrecomp's runtime/check_generated_sources.cmake reads its file list without
-# ENCODING UTF-8, which cuts paths at letters like an accented e. Remove this
-# check once the pinned framework reads it as UTF-8.
-if ($Root -match '[^\x20-\x7E]') {
-    Fail "this folder's path has accented or non-English letters, which the build tools cannot handle yet: $Root. Move it to a path like C:\Games\ChroniclesOfTheSword and run the build again."
-}
-
 # --- file dates -----------------------------------------------------------
 # A zip made in another time zone can unpack with dates in the future; CMake
 # and Ninja then re-run configure forever ("Re-running CMake..."). Bring any
