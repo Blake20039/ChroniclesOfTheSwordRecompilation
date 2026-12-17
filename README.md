@@ -1,5 +1,7 @@
 # Chronicles of the Sword — Recompiled
 
+<a href="https://recomplauncher.com/game/chroniclesoftheswordrecompilation"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 A native PC build of *Chronicles of the Sword* (PlayStation, USA, 2 discs,
 SCUS-94700 / SCUS-94701). The game's MIPS executable is statically recompiled
 to C by [psxrecomp](https://github.com/RetroPortingToolKit/psxrecomp) and
@@ -33,7 +35,7 @@ speech and music from the disc image at run time.
 ## Quick start: release kit (Windows 10/11 x64)
 
 The [Releases](https://github.com/Blake20039/ChroniclesOfTheSwordRecompilation/releases)
-page has a build kit, `ChroniclesOfTheSword-<version>-windows-kit.zip`. Like
+page has a build kit, `ChroniclesOfTheSword-<version>-Windows-x64-kit.zip`. Like
 this repository it holds no game code; it builds the game from your discs
 without Git or any manual setup.
 
@@ -54,6 +56,23 @@ Your settings live there, and the shortcut keeps memory cards in
 the game files and keeps your settings. The folder holds code compiled from
 your disc: it is for your own use, do not share it.
 
+### RecompLauncher
+
+[RecompLauncher](https://recomplauncher.com/game/chroniclesoftheswordrecompilation)
+reads `recomplauncher.json` at the top of the kit. Its Easy Setup asks for both
+`.cue` files, checks their serials, then runs the build as a windowless setup
+step (`Build Chronicles of the Sword.bat -Prepare`). The build runs again after
+each new release; otherwise it finishes at once.
+
+- Play goes straight into the game. For controls, video options and mods, set
+  **The game's own window** to *Show it first* on the game's page.
+- When the game asks for the other disc, press Ctrl+L or F10 as usual. Keep both
+  disc images where they are: the game reads them while you play.
+- Memory cards are in the game's `recompdata\saves` folder. To use cards from
+  the shortcut version, copy them from
+  `%APPDATA%\chronicles-of-the-sword-recomp`.
+- Windows only, like the kit. The setup step has not been tried under Proton.
+
 ### Publishing a release (maintainers)
 
 1. Bump `VERSION` and commit.
@@ -73,7 +92,7 @@ The rest of this file is for building from a git checkout.
   `.bin`. SHA-1 of each disc's data track (Track 01):
   - Disc 1: `6db983bd52d6dc30700c01124d6d095bdc5deb63`
   - Disc 2: `ba207bdf15f30114db23bf7356aa64b35feedd75`
-- Git for Windows: `winget install Git.Git`
+- Git for Windows, to clone the repository: `winget install Git.Git`
 - The RetroPorting toolchain (clang, CMake, Ninja, Python, SDL3): download
   `cmake-clang-v1-windows-x64.zip` from
   [RetroPorting-Toolchains releases](https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases)
