@@ -33,6 +33,9 @@ $KnownExeSha1 = @{
 
 function Step([string]$m) { Write-Host "== $m ==" -ForegroundColor Cyan }
 function Fail([string]$m) { Write-Host "setup: $m" -ForegroundColor Red; exit 1 }
+# Exit 11 or 12: Disc 1 or Disc 2 is missing, damaged or not the known release
+# (scripts\install.ps1 asks for that one again).
+function FailDisc([int]$n, [string]$m) { Write-Host "setup: $m" -ForegroundColor Red; exit (10 + $n) }
 function Run([string]$exe, [string[]]$argv) {
     & $exe @argv
     if ($LASTEXITCODE -ne 0) { Fail "$exe $($argv -join ' ') exited $LASTEXITCODE" }
@@ -54,12 +57,6 @@ $env:RETCOMM_PYTHON = "$tc\python\python.exe"
 $env:PYTHONHOME = $null; $env:PYTHONPATH = $null; $env:PYTHONNOUSERSITE = "1"
 $env:ZLIB_ROOT = "$tc\deps"; $env:SDL3_DIR = "$tc\deps\lib\cmake\SDL3"
 $Python = "$tc\python\python.exe"
-# bash runs the framework's build scripts: Git for Windows' bash if installed,
-# else the toolchain's busybox one (release kits need no Git install).
-if (-not (Get-Command bash -ErrorAction SilentlyContinue) -and (Test-Path "$tc\busybox\bin\bash.exe")) {
-    $env:Path = "$env:Path;$tc\busybox\bin"
-}
-if (-not (Get-Command bash -ErrorAction SilentlyContinue)) { Fail "bash not found (install Git for Windows)" }
 
 $jobs = $env:JOBS
 if (-not $jobs) {
@@ -83,37 +80,46 @@ if ($env:PSXRECOMP_FRAMEWORK) {
         Run git @("-C", $Root, "submodule", "update", "--init", "--recursive")
     }
 }
-Run bash @("$Fw/tools/ci/build_emitters.sh".Replace("\", "/"), "--jobs", "$jobs")
+# The recompiler itself, as the framework's tools/ci/build_emitters.sh builds
+# it, but without bash: players may not have Git, the toolchain's busybox bash
+# cannot run that script, and Git's bash hands CMake /e/... paths when a folder
+# name starts with "~".
+$tcFwd = $tc.Replace("\", "/")
+Run "$tc\bin\cmake.exe" @("-S", "$Fw\recompiler".Replace("\", "/"), "-B", "build-recompiler", "-G", "Ninja",
+    "-DCMAKE_BUILD_TYPE=Release", "-DPSXRECOMP_STATIC_CLI=ON",
+    "-DCMAKE_C_COMPILER=$tcFwd/bin/clang.exe", "-DCMAKE_CXX_COMPILER=$tcFwd/bin/clang++.exe")
+Run "$tc\bin\cmake.exe" @("--build", "build-recompiler", "--target", "psxrecomp-game", "psxrecomp-bios", "-j$jobs")
 
 # --- discs ----------------------------------------------------------------
+if ($Cue.Count -gt 2) { Fail "at most two discs (got $($Cue.Count))" }
 $DiscDir = Join-Path $Root "disc"
 $Cues = @()
 for ($i = 0; $i -lt $Cue.Count; $i++) {
     $n = $i + 1
     Step "Disc $n"
-    if (-not (Test-Path -LiteralPath $Cue[$i])) { Fail "cue not found: $($Cue[$i])" }
+    if (-not (Test-Path -LiteralPath $Cue[$i])) { FailDisc $n "cue not found: $($Cue[$i])" }
     $abs = (Resolve-Path -LiteralPath $Cue[$i]).Path
     $trackLine = Select-String -LiteralPath $abs -Pattern 'FILE\s+"(.+)"' | Select-Object -First 1
-    if (-not $trackLine) { Fail "no FILE line in $abs" }
+    if (-not $trackLine) { FailDisc $n "no FILE line in $abs" }
     $bin = Join-Path (Split-Path -Parent $abs) $trackLine.Matches[0].Groups[1].Value
-    if (-not (Test-Path -LiteralPath $bin)) { Fail "data track missing: $bin" }
+    if (-not (Test-Path -LiteralPath $bin)) { FailDisc $n "data track missing: $bin" }
     if (-not $skip) {
         Write-Host "  hashing data track (SHA-1)..."
         $h = (Get-FileHash -LiteralPath $bin -Algorithm SHA1).Hash.ToLower()
-        if ($h -ne $KnownTrackSha1[$i]) { Fail "disc $n data track SHA-1 $h is not the known USA release ($($KnownTrackSha1[$i])). Pass Disc 1 first. Set COTS_SKIP_VERIFY=1 to try anyway." }
+        if ($h -ne $KnownTrackSha1[$i]) { FailDisc $n "disc $n data track SHA-1 $h is not the known USA release ($($KnownTrackSha1[$i])). Pass Disc 1 first. Set COTS_SKIP_VERIFY=1 to try anyway." }
         Write-Host "  data track OK"
     }
     # Disc 1's executable is the one recompiled (disc/); later discs only verify.
     $out = if ($n -eq 1) { $DiscDir } else { Join-Path $DiscDir "disc$n" }
     $lines = & $Python -I (Join-Path $PSScriptRoot "extract_disc.py") $abs --out $out
-    if ($LASTEXITCODE -ne 0) { Fail "extract_disc.py failed on disc $n" }
+    if ($LASTEXITCODE -ne 0) { FailDisc $n "extract_disc.py failed on disc $n" }
     foreach ($l in $lines) {
         Write-Host "  $l"
         $parts = $l -split ' '
         if ($parts[0] -eq "boot" -or $skip) { continue }
         $want = $KnownExeSha1[$parts[0]]
-        if (-not $want) { Fail "unexpected executable $($parts[0]) on disc $n; set COTS_SKIP_VERIFY=1 to continue" }
-        if ($parts[1] -ne $want) { Fail "$($parts[0]) SHA-1 $($parts[1]) != $want" }
+        if (-not $want) { FailDisc $n "unexpected executable $($parts[0]) on disc $n; set COTS_SKIP_VERIFY=1 to continue" }
+        if ($parts[1] -ne $want) { FailDisc $n "$($parts[0]) SHA-1 $($parts[1]) != $want" }
     }
     $Cues += $abs
 }
