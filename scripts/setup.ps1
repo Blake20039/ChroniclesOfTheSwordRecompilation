@@ -18,6 +18,9 @@ param([Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)][string
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
 Set-Location $Root
+# CMake writes long build commands to UTF-8 .bat files, and cmd reads those in the
+# console's code page: without this the build fails in folders with accented letters.
+try { [Console]::OutputEncoding = New-Object Text.UTF8Encoding $false } catch { }
 
 # Known release: Chronicles of the Sword (USA), SCUS-94700 / SCUS-94701.
 # Two discs, each one data track plus CD-DA audio tracks. Both discs carry the
