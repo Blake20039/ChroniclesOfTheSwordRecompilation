@@ -1,0 +1,97 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Chronicles of the Sword Recompiled",
+  "repo": "Blake20039/ChroniclesOfTheSwordRecompilation",
+  "inputs": [
+    {
+      "id": "disc1",
+      "role": "disc",
+      "label": "Disc 1 (USA, SCUS-94700): the .cue file, with its .bin files beside it",
+      "help": "The game reads both discs while you play, so keep them where they are.",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "ids": ["SCUS-94700"] }
+    },
+    {
+      "id": "disc2",
+      "role": "disc",
+      "label": "Disc 2 (USA, SCUS-94701): the .cue file, with its .bin files beside it",
+      "formats": [{ "type": "file", "extensions": ["cue"] }],
+      "check": { "ids": ["SCUS-94701"] }
+    }
+  ],
+  "prepare": {
+    "program": ["Build Chronicles of the Sword.bat"],
+    "args": ["-Prepare", "-Cue", "{input:disc1}", "-Cue2", "{input:disc2}"],
+    "label": "Building Chronicles of the Sword from your discs (first time: downloads the build tools, about 200 MB, then builds for several minutes, longer on older PCs)",
+    "done": [
+      "{install}/ChroniclesOfTheSword/Chronicles_of_the_Sword.exe",
+      "{install}/ChroniclesOfTheSword/build-stamp.txt"
+    ]
+  },
+  "start": {
+    "program": ["ChroniclesOfTheSword/Chronicles_of_the_Sword.exe"],
+    "args": ["--no-launcher", "--disc", "{input:disc1}", "--memcard-dir", "{data}/saves"],
+    "env": {
+      "COTS_DISC2": "{input:disc2}",
+      "RETCOMM_TOOLCHAIN_SKIP_UPDATE": "1",
+      "RECOMP_UI_KEYBOARD_PROFILES_DIR": "{data}/keyboard-profiles",
+      "PSX_VK_PIPELINE_CACHE_DIR": "{data}/cache/vulkan"
+    }
+  },
+  "saves": [
+    "{data}/saves",
+    "{data}/keyboard-profiles",
+    "{install}/ChroniclesOfTheSword/settings.toml",
+    "{install}/ChroniclesOfTheSword/input.ini",
+    "{install}/ChroniclesOfTheSword/keybinds.ini"
+  ],
+  "config": [
+    {
+      "id": "main",
+      "format": "toml",
+      "file": [{ "path": "{install}/ChroniclesOfTheSword/settings.toml" }],
+      "new": { "settings_format": "2" }
+    }
+  ],
+  "settings": [
+    {
+      "id": "own_launcher",
+      "label": "The game's own window",
+      "help": "Its window has controls, video options and mods. Skipped, Play goes straight into the game.",
+      "in": "args",
+      "choices": [
+        { "label": "Skip it", "args": [] },
+        { "label": "Show it first", "args": ["--launcher"] }
+      ]
+    },
+    {
+      "id": "fullscreen",
+      "label": "Fullscreen",
+      "help": "Alt+Enter switches while you play.",
+      "choices": [
+        { "label": "Off", "set": { "video/fullscreen": "0" } },
+        { "label": "On", "set": { "video/fullscreen": "1" } }
+      ],
+      "defaults": { "video/fullscreen": "0" }
+    },
+    {
+      "id": "volume",
+      "label": "Volume",
+      "slider": { "key": "audio/volume", "min": 0, "max": 100, "step": 5, "format": "%.0f" },
+      "defaults": { "audio/volume": "100" }
+    }
+  ],
+  "folders": {
+    "game": [{ "path": "{install}/ChroniclesOfTheSword" }],
+    "saves": [{ "path": "{data}/saves" }],
+    "mods": [{ "path": "{install}/ChroniclesOfTheSword/mods" }]
+  },
+  "actions": [
+    { "id": "saves", "label": "Open Memory Cards Folder", "open": "saves" },
+    { "id": "mods", "label": "Open Mods Folder", "open": "mods" }
+  ],
+  "system": {
+    "windows": { "version": "10", "graphics": { "opengl": "3.3" } }
+  }
+}
