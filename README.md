@@ -1,6 +1,9 @@
 # Chronicles of the Sword — Recompiled
 
 <a href="https://recomplauncher.com/game/chroniclesoftheswordrecompilation"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+<a href="https://quiverlauncher.com/apps/chronicles-of-the-sword-chronicles-of-the-sword-recompilation">
+  <img src="https://quiverlauncher.com/badges/available-on-quiver.png" alt="Available on Quiver Launcher" height="56" />
+</a>
 
 A native PC build of *Chronicles of the Sword* (PlayStation, USA, 2 discs,
 SCUS-94700 / SCUS-94701). The game's MIPS executable is statically recompiled
